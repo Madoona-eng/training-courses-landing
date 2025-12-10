@@ -1,0 +1,128 @@
+<div class="diploma-details-page" *ngIf="diploma" role="main" aria-labelledby="diploma-title">
+  <div class="diploma-header" [style.background]="'linear-gradient(135deg, ' + diploma.color + '1A 0%, ' + diploma.color + '4D 100%)'">
+    <div class="container">
+      <div class="diploma-hero">
+        <div class="hero-media" aria-hidden="true">
+          <img [src]="diploma.image || 'assets/default-diploma.jpg'" alt="صورة الدبلومة"/>
+        </div>
+
+        <div class="hero-content">
+          <div class="hero-top">
+            <!-- <button class="nav-btn secondary-btn" routerLink="/" aria-label="العودة للرئيسية">
+              <i class="fas fa-arrow-right"></i>
+            </button> -->
+            <div class="hero-badges">
+              <span class="badge" [style.borderColor]="diploma.color">الدبلومة</span>
+              <span class="badge" [style.background]="diploma.color + '22'">{{courses.length}} كورس</span>
+            </div>
+          </div>
+
+          <h1 id="diploma-title" class="diploma-title-main" [style.color]="'#1f2937'">{{diploma.name}}</h1>
+          <p class="diploma-description">{{diploma.description}}</p>
+
+          <div class="diploma-stats-grid modern-stats">
+            <div class="stat-item">
+              <div class="stat-value">{{diploma.totalDuration}}</div>
+              <div class="stat-label">المدة الكلية</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value price-value">{{diploma.totalPrice | number}} ج.م</div>
+              <div class="stat-label">السعر الإجمالي</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">{{courses.length}}</div>
+              <div class="stat-label">عدد الكورسات</div>
+            </div>
+          </div>
+
+          <!-- <div class="hero-cta">
+            <button class="register-btn primary-btn" [style.backgroundColor]="diploma.color">سجل الآن</button>
+            <button class="nav-btn secondary-btn" routerLink="/contact">اطلب استشارة</button>
+          </div> -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <section class="courses-section">
+      <div class="courses-header">
+        <div class="courses-title-wrapper">
+          <h2 class="section-title">الكورسات المتضمنة في الدبلومة</h2>
+          <p class="section-subtitle">تشمل الدبلومة {{courses.length}} كورس متخصص لبناء مهاراتك بشكل شامل.</p>
+        </div>
+        <div class="carousel-controls">
+          <button class="carousel-btn prev-btn" (click)="scrollCoursesCarousel('prev')" aria-label="السابق">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <button class="carousel-btn next-btn" (click)="scrollCoursesCarousel('next')" aria-label="التالي">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="courses-carousel-container" #coursesCarouselContainer>
+        <div class="courses-carousel-track">
+          <div *ngFor="let course of courses; let i = index"
+               class="course-card carousel-style-card"
+               (click)="goToCourse(course.id)"
+               [attr.aria-label]="'افتح ' + course.name"
+               [style.animationDelay]="'calc(0.08s * ' + i + ')'">
+            <div class="card-image-wrapper">
+              <div class="card-image" [style.background]="'linear-gradient(135deg, ' + diploma.color + ', ' + diploma.color + 'cc)'"></div>
+              <div class="card-overlay">
+                <button class="view-btn">عرض التفاصيل</button>
+              </div>
+            </div>
+            <div class="course-content-carousel">
+              <div class="course-index-badge" [style.backgroundColor]="diploma.color">{{i + 1}}</div>
+              <h3 class="course-title">{{course.name}}</h3>
+              <p class="course-desc">{{course.description}}</p>
+
+              <div class="course-meta-carousel">
+                <span class="meta-item"><i class="far fa-clock"></i> {{course.duration}}</span>
+                <span class="meta-item"><i class="fas fa-graduation-cap"></i> {{course.hours}}h</span>
+              </div>
+
+              <div class="course-price-badge">{{course.price | number}} ج.م</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section">
+      <h2 class="section-title">لماذا تختار هذه الدبلومة؟</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <i class="fas fa-certificate feature-icon"></i>
+          <h3>شهادة معتمدة</h3>
+          <p>شهادة معتمدة وقابلة للتوثيق من مركز التدريب المتقدم.</p>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-chalkboard-teacher feature-icon"></i>
+          <h3>مدربين متخصصين</h3>
+          <p>مدربين ذوي خبرة عالية في المجال يقدمون محتوى عملي.</p>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-project-diagram feature-icon"></i>
+          <h3>مشاريع عملية مكثفة</h3>
+          <p>تطبيق شامل للمفاهيم من خلال مشاريع حقيقية.</p>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-users feature-icon"></i>
+          <h3>دعم ومجتمع فعال</h3>
+          <p>انضم لمجتمع المتدربين والخريجين للدعم المستمر.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Related Diplomas Carousel Section -->
+ 
+</div>
+
+<div *ngIf="!diploma" class="loading">
+  <div class="spinner"></div>
+  <p>جاري تحميل البيانات...</p>
+</div>

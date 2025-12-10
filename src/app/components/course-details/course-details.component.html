@@ -1,0 +1,153 @@
+<div class="course-details-container" *ngIf="course">
+  <button class="back-button" (click)="goBack()">
+    <i class="fas fa-arrow-right"></i> العودة
+  </button>
+  
+  <div class="course-header-hero">
+    <div class="course-header-content">
+      <h1 class="course-title">{{ course.name }}</h1>
+      <p class="course-description">{{ course.description }}</p>
+      
+      <div class="course-meta-stats">
+        <div class="meta-item">
+          <i class="far fa-clock"></i>
+          <span class="meta-label">المدة:</span>
+          <span class="meta-value">{{ course.duration }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fas fa-tag"></i>
+          <span class="meta-label">السعر:</span>
+          <span class="meta-value price-highlight">{{ course.price }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fas fa-signal"></i>
+          <span class="meta-label">المستوى:</span>
+          <span class="meta-value level-highlight">{{ course.level }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content-grid">
+    
+    <div class="content-panel">
+      <h2 class="section-heading"><i class="fas fa-list-alt"></i> محتويات الكورس التفصيلية</h2>
+      <ul class="course-topics-list">
+        <li *ngFor="let topic of course.topics">
+          <i class="fas fa-check-circle topic-icon"></i> {{ topic }}
+        </li>
+      </ul>
+    </div>
+
+    <div class="registration-sidebar">
+      
+      <div class="cta-box">
+        <button 
+          class="register-btn" 
+          (click)="toggleRegistrationForm()"
+          [class.active]="showRegistrationForm">
+          <i class="fas fa-user-plus"></i>
+          {{ showRegistrationForm ? 'إلغاء نموذج التسجيل' : 'سجل الآن واستفد من الخصم' }}
+        </button>
+      </div>
+
+      <div *ngIf="showRegistrationForm" class="registration-form-card">
+        <h2 class="form-title">نموذج التسجيل</h2>
+        
+        <div *ngIf="submitSuccess" class="alert success-alert">
+          <i class="fas fa-check-circle"></i> تم إرسال طلب التسجيل بنجاح! سيتم التواصل معك قريباً.
+        </div>
+        
+        <div *ngIf="submitError" class="alert error-alert">
+          <i class="fas fa-exclamation-triangle"></i> حدث خطأ في الإرسال المباشر. يرجى المحاولة لاحقاً.
+        </div>
+
+        <form (ngSubmit)="submitRegistration()" #registrationForm="ngForm">
+          
+          <div class="form-group">
+            <label for="name"><i class="fas fa-user"></i> الاسم الكامل *</label>
+            <input 
+              type="text" 
+              id="name" 
+              [(ngModel)]="registrationData.name" 
+              name="name" 
+              required
+              placeholder="أدخل اسمك الكامل">
+          </div>
+
+          <div class="form-group">
+            <label for="email"><i class="fas fa-envelope"></i> البريد الإلكتروني *</label>
+            <input 
+              type="email" 
+              id="email" 
+              [(ngModel)]="registrationData.email" 
+              name="email" 
+              required
+              placeholder="example@email.com">
+          </div>
+
+          <div class="form-group">
+            <label for="phone"><i class="fas fa-phone"></i> رقم الهاتف *</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              [(ngModel)]="registrationData.phone" 
+              name="phone" 
+              required
+              placeholder="05XXXXXXXX">
+          </div>
+
+          <div class="form-group">
+            <label for="education"><i class="fas fa-graduation-cap"></i> المؤهل الدراسي *</label>
+            <select 
+              id="education" 
+              [(ngModel)]="registrationData.education" 
+              name="education"
+              required>
+              <option value="">اختر المؤهل</option>
+              <option value="ثانوية عامة">ثانوية عامة</option>
+              <option value="دبلوم">دبلوم</option>
+              <option value="بكالوريوس">بكالوريوس</option>
+              <option value="ماجستير">ماجستير</option>
+              <option value="دكتوراه">دكتوراه</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="experience"><i class="fas fa-briefcase"></i> الخبرة السابقة (اختياري)</label>
+            <textarea 
+              id="experience" 
+              [(ngModel)]="registrationData.experience" 
+              name="experience"
+              placeholder="اذكر خبراتك السابقة في المجال..."
+              rows="4"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button 
+              type="submit" 
+              class="submit-btn"
+              [disabled]="registrationForm.invalid || isSubmitting">
+              <i class="fas fa-paper-plane"></i>
+              <span *ngIf="!isSubmitting">إرسال التسجيل</span>
+              <span *ngIf="isSubmitting">جاري الإرسال...</span>
+            </button>
+            
+            <button 
+              type="button" 
+              class="reset-btn"
+              (click)="resetForm()">
+              <i class="fas fa-redo"></i> مسح النموذج
+            </button>
+          </div>
+          <p class="form-note">* جميع الحقول بعلامة النجمة مطلوبة.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!course" class="loading">
+  <div class="spinner"></div>
+  <p>جاري تحميل بيانات الكورس...</p>
+</div>

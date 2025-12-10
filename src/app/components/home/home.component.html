@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Section</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #0b1a1c;
+            --primary-color: #0bd8f5;
+            --secondary-color: #2fbdff;
+            --green-color: #5CB85C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* شريط التواصل الجانبي */
+        .social-sidebar {
+            position: fixed;
+            top: 50%;
+           left: 20px;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            z-index: 1000;
+        }
+
+        .social-icon {
+            width: 42px;
+            height: 42px;
+            color: #07a194;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(6px);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s ease;
+            text-decoration: none;
+        }
+
+        .social-icon:hover {
+            color: var(--primary-color);
+            transform: translateX(-5px) scale(1.1);
+            background: rgba(11, 216, 245, 0.2);
+        }
+
+        /* قسم الهيرو */
+        .hero-wrapper {
+            position: relative;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .hero-slider {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .slider-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0;
+            transform: scale(1.1);
+            filter: brightness(50%) contrast(100%);
+            transition: opacity 1.5s ease-in-out, transform 8s ease-in-out;
+        }
+
+        .slide.active-slide {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .slider-content {
+            position: absolute;
+            top: 50%;
+            right: 50%;
+            transform: translate(50%, -50%);
+            z-index: 10;
+            text-align: center;
+            color: white;
+            width: 80%;
+            max-width: 900px;
+        }
+
+        .content-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #fff;
+            font-weight: 300;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards 0.5s;
+        }
+
+        .animated-text {
+            font-size: 4rem;
+            font-weight: bold;
+            line-height: 1.2;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .word-wrapper {
+            display: block;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideInUp 1s ease forwards 0.8s;
+        }
+
+        .animated-word {
+            display: inline-block;
+            color: var(--primary-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animated-word::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-bg);
+            animation: typeWriter 3s steps(15) forwards 1.5s,
+                       blinkCursor 0.75s step-end infinite 4.5s;
+        }
+
+        .content-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards 1.3s;
+        }
+
+        .btn {
+            padding: 16px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .btn-primary {
+            background: var(--green-color);
+            color: white;
+            transform: translateY(0);
+            box-shadow: 0 5px 15px rgba(92, 184, 92, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #4cae4c;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(92, 184, 92, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 2px solid white;
+            transform: translateY(0);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .slider-indicators {
+            position: absolute;
+            bottom: 40px;
+            right: 50%;
+            transform: translateX(50%);
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        /* .indicator {
+            width: 50px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        } */
+
+        .indicator.active {
+            background: var(--primary-color);
+            transform: scaleX(1.2);
+        }
+
+        .slider-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 10;
+            transform: translateY(-50%);
+        }
+
+        .nav-btn {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: rgba(11, 216, 245, 0.3);
+            color: var(--primary-color);
+            transform: scale(1.1);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typeWriter {
+            to {
+                right: 100%;
+            }
+        }
+
+        @keyframes blinkCursor {
+            from, to { background: transparent }
+            50% { background: var(--primary-color); }
+        }
+
+        @keyframes zoomInOut {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @media (max-width: 992px) {
+            .slider-content {
+                width: 90%;
+            }
+            
+            .animated-text {
+                font-size: 3rem;
+            }
+            
+            .btn {
+                padding: 14px 25px;
+                min-width: 150px;
+            }
+            
+            .social-sidebar {
+                display: none;
+            }
+            
+            .slider-nav {
+                padding: 0 15px;
+            }
+            
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .animated-text {
+                font-size: 2.5rem;
+            }
+            
+            .content-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .content-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .slider-indicators {
+                bottom: 30px;
+            }
+            
+            .indicator {
+                width: 30px;
+            }
+        }
+
+        /* Diplomas section (professional card layout) */
+        .diplomas-section .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section-title { font-size: 2rem; margin-bottom: 6px; }
+        .section-subtitle { color: rgba(255,255,255,0.75); margin-bottom: 24px; }
+
+        .diplomas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .diploma-item {
+            animation: cardFadeInUp 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            opacity: 0;
+        }
+
+        .diploma-item:nth-child(1) { animation-delay: 0.05s; }
+        .diploma-item:nth-child(2) { animation-delay: 0.12s; }
+        .diploma-item:nth-child(3) { animation-delay: 0.19s; }
+        .diploma-item:nth-child(4) { animation-delay: 0.26s; }
+        .diploma-item:nth-child(5) { animation-delay: 0.33s; }
+        .diploma-item:nth-child(6) { animation-delay: 0.4s; }
+        .diploma-item:nth-child(n+7) { animation-delay: 0.47s; }
+
+        @keyframes cardFadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(32px) scale(0.92) rotateX(8deg);
+                filter: blur(4px);
+            }
+            50% {
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotateX(0deg);
+                filter: blur(0);
+            }
+        }
+
+        .diploma-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(2,6,8,0.5);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 0;
+            height: 380px;
+            min-height: 380px;
+            max-height: 380px;
+            justify-content: flex-start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diploma-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(11,216,245,0.15) 0%, transparent 50%, rgba(11,216,245,0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .diploma-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(11,216,245,0.15);
+            border-color: rgba(11,216,245,0.2);
+        }
+
+        .diploma-card:hover::before {
+            opacity: 1;
+        }
+
+
+        .card-media { display: block; margin: 0; overflow: hidden; border-radius: 0; height: 190px; width: 100%; }
+        .card-media img { 
+            width: 100%; 
+            height: 190px; 
+            object-fit: cover; 
+            display: block;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            animation: imageLoad 0.5s ease-out;
+        }
+
+        .diploma-card:hover .card-media img {
+            transform: scale(1.08);
+        }
+
+        @keyframes imageLoad {
+            0% {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .card-badge { display: none; }
+
+        /* item wrapper so we can render a caption under each card */
+        .diploma-item { display:flex; flex-direction:column; gap:0; }
+        .card-caption {
+            text-align: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 10px 12px 4px 12px;
+            display: block;
+            margin: 0;
+            background: rgba(0,0,0,0.18);
+            border-radius: 0;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        }
+
+        .diploma-content { 
+            padding: 0 12px 12px 12px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 6px; 
+            flex: 1 1 auto;
+            overflow: hidden;
+        }
+        .diploma-content h3 { margin: 0; font-size: 0.98rem; }
+        .diploma-meta { display: none; }
+
+        /* compact header: thumbnail above, then name, chip and CTA stacked */
+        .card-head { display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; text-align:center; margin-bottom: 6px; }
+        .card-head h3 { font-size:0.98rem; margin:0; color:#fff; font-weight:700; text-align:center; }
+        .course-chip { background: var(--primary-color); color: #081214; padding:4px 10px; border-radius:16px; font-weight:700; font-size:0.88rem; border: none; }
+        .card-head .creative-btn { margin-left:0; padding:6px 12px; --btn-h:34px; height:34px; font-size:0.9rem; }
+
+        /* Creative view-details button */
+        .creative-btn {
+            --btn-h:40px;
+            height: var(--btn-h);
+            display:inline-flex;
+            align-items:center;
+            gap:10px;
+            padding: 0 14px;
+            background: linear-gradient(90deg, rgba(11,216,245,0.12), rgba(11,216,245,0.06));
+            color: var(--primary-color);
+            border-radius: 999px;
+            border: 1px solid rgba(11,216,245,0.18);
+            cursor:pointer;
+            font-weight:700;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+            animation: buttonPulse 2s ease-in-out infinite;
+        }
+
+        .creative-btn .arrow { 
+            display:inline-block; 
+            width:18px; 
+            height:18px; 
+            border-radius:50%; 
+            background: rgba(255,255,255,0.06); 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+            transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1); 
+        }
+        .creative-btn .arrow::after { content: '\2192'; color: inherit; font-size:12px; transform: translateX(0); display:block; }
+
+        .diploma-card:hover .creative-btn { 
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(11,216,245,0.12);
+            background: linear-gradient(90deg, rgba(11,216,245,0.2), rgba(11,216,245,0.12));
+            animation: none;
+        }
+        
+        .diploma-card:hover .creative-btn .arrow { transform: translateX(6px); }
+
+        @keyframes buttonPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(11,216,245,0.2); }
+            50% { box-shadow: 0 0 0 6px rgba(11,216,245,0.05); }
+        }
+        .description { color: rgba(255,255,255,0.72); font-size: 0.85rem; line-height: 1.3; margin: 0; }
+
+        .card-footer { display:flex; justify-content:flex-start; align-items:center; margin-top:6px; padding-top:6px; }
+        .courses-count { 
+            color: var(--primary-color); 
+            font-weight:700; 
+            font-size:1rem;
+            background: rgba(11,216,245,0.15);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .view-details { color: var(--primary-color); font-weight:700; display:flex; align-items:center; gap:8px; }
+
+    </style>
+</head>
+<body>
+    <section class="hero-wrapper" #heroSlider>
+        <div class="social-sidebar">
+            <a href="#" class="social-icon"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="social-icon"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon"><i class="fas fa-phone"></i></a>
+            <a href="#" class="social-icon"><i class="fas fa-envelope"></i></a>
+            <a href="#" class="social-icon"><i class="fas fa-map-marker-alt"></i></a>
+        </div>
+
+        <div class="hero-slider">
+            <!-- حاوية الصور مع روابط بديلة -->
+            <div class="slider-container">
+                <!-- استخدم الخيار المناسب من التالي -->
+                
+                <!-- ثلاث صور ثابتة من Picsum (معرّفات ثابتة => لا تتغير عند إعادة التحميل) -->
+                <div class="slide active-slide" style="background-image: url('https://picsum.photos/id/1015/1920/1080');"></div>
+                <div class="slide" style="background-image: url('https://picsum.photos/id/1016/1920/1080');"></div>
+                <div class="slide" style="background-image: url('https://picsum.photos/id/1018/1920/1080');"></div>
+                
+                <!-- الخيار 2: ألوان خلفية (مضمون العمل) -->
+                <!--
+                <div class="slide active-slide" style="background: linear-gradient(135deg, #1a2980, #26d0ce);"></div>
+                <div class="slide" style="background: linear-gradient(135deg, #2c3e50, #4ca1af);"></div>
+                <div class="slide" style="background: linear-gradient(135deg, #3a1c71, #d76d77);"></div>
+                -->
+            </div>
+
+            <div class="slider-content">
+                <p class="content-subtitle">مدرب يقود المستقبل</p>
+                <h1 class="animated-text">
+                    <span class="word-wrapper">رخصة مدرب معتمد</span>
+                    <span class="animated-word">سجل الآن...</span>
+                </h1>
+                <div class="content-buttons">
+                    <a href="#" class="btn btn-primary">كيفية التسجيل</a>
+                    <a href="#" class="btn btn-secondary">تغذية إخبار</a>
+                </div>
+            </div>
+
+            <div class="slider-indicators">
+                <div class="indicator active" data-slide="0"></div>
+                <div class="indicator" data-slide="1"></div>
+                <div class="indicator" data-slide="2"></div>
+            </div>
+
+            <div class="slider-nav">
+                <button class="nav-btn prev-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="nav-btn next-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+        <section class="magic-section">
+
+      
+
+        <!-- البطاقات الرئيسية -->
+   
+        <section id="diplomas" class="diplomas-section">
+        <div class="container">
+            <h2 class="section-title" style="color: #081214;">الدبلومات التدريبية</h2>
+            <p class="section-subtitle" style="color: #081214;">اختر من بين مجموعة متنوعة من الدبلومات المتخصصة في التقنيات الحديثة</p>
+      
+            <div class="diplomas-grid">
+                <div *ngFor="let diploma of diplomas" class="diploma-item">
+                    <a class="diploma-card" [routerLink]="['/diploma', diploma.id]" [style.borderColor]="diploma.color">
+                        <div class="card-media">
+                            <img [src]="diploma.image || 'assets/default-diploma.jpg'" alt="{{diploma.name}}" loading="lazy" />
+                            <div class="card-badge" [style.backgroundColor]="diploma.color">{{diploma.icon}}</div>
+                        </div>
+
+                        <!-- name moved directly under the image -->
+                        <div class="card-caption">{{diploma.name}}</div>
+
+                        <div class="card-head">
+                            <div class="course-chip" [style.backgroundColor]="diploma.color" [style.color]="'#081214'">{{diploma.courses.length}} كورسات</div>
+                            <a [routerLink]="['/diploma', diploma.id]" class="creative-btn" aria-label="عرض التفاصيل"
+                                    [style.backgroundColor]="diploma.color"
+                                    [style.borderColor]="diploma.color"
+                                    [style.color]="'#081214'">
+                                عرض التفاصيل
+                                <span class="arrow"></span>
+                            </a>
+                        </div>
+
+                        <div class="diploma-content">
+                            <div class="diploma-meta">
+                                <span class="duration"><i class="far fa-clock"></i> {{diploma.totalDuration}}</span>
+                                <span class="price"><i class="fas fa-tag"></i> {{diploma.totalPrice | number}} ج.م</span>
+                            </div>
+                            <p class="description">{{diploma.description}}</p>
+
+                            <div class="card-footer">
+                                <div class="courses-count"><i class="fas fa-book"></i></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+        <!-- الشريط السفلي -->
+        <div class="magic-banner">
+        
+                <div class="banner-item animate-banner">
+                        <div class="banner-icon"><i class="fas fa-user-graduate"></i></div>
+                        <h4>تدريب متخصص</h4>
+                        <p>برامج تدريبية متخصصة في التقنيات الحديثة</p>
+                </div>
+
+                <div class="banner-item animate-banner">
+                        <div class="banner-icon"><i class="fas fa-handshake"></i></div>
+                        <h4>شراكات استراتيجية</h4>
+                        <p>تعاون مع مؤسسات محلية ودولية متخصصة</p>
+                </div>
+
+                <div class="banner-item animate-banner">
+                        <div class="banner-icon"><i class="fas fa-briefcase"></i></div>
+                        <h4>فرص عمل</h4>
+                        <p>تأهيل للانضمام لسوق العمل التقني المتخصص</p>
+                </div>
+
+        </div>
+
+</section>
+
+<!-- Footer Section -->
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    document.querySelectorAll('.diploma-item, .banner-item').forEach(item => {
+        observer.observe(item);
+    });
+});
+</script>
+</body>
+</html>
