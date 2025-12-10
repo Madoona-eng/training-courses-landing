@@ -41,6 +41,27 @@
 
     <div class="registration-sidebar">
       
+      <!-- كارت عرض المعلومات قبل التسجيل -->
+      <div class="info-card" *ngIf="!showRegistrationForm">
+        <h3><i class="fas fa-info-circle"></i> معلومات التسجيل</h3>
+        <div class="info-content">
+          <p><i class="fas fa-check text-success"></i> التسجيل مفتوح الآن</p>
+          <p><i class="fas fa-check text-success"></i> دفعة أولى {{ course.price.split(' ')[0] }} فقط</p>
+          <p><i class="fas fa-check text-success"></i> شهادة معتمدة بعد الانتهاء</p>
+          <p><i class="fas fa-check text-success"></i> محتوى متجدد باستمرار</p>
+        </div>
+        <div class="stats">
+          <div class="stat-item">
+            <span class="stat-number">{{ course.registered || 0 }}</span>
+            <span class="stat-label">مسجلين</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ course.available || 20 }}</span>
+            <span class="stat-label">مقاعد متاحة</span>
+          </div>
+        </div>
+      </div>
+
       <div class="cta-box">
         <button 
           class="register-btn" 
@@ -51,66 +72,126 @@
         </button>
       </div>
 
+      <!-- نموذج التسجيل -->
       <div *ngIf="showRegistrationForm" class="registration-form-card">
-        <h2 class="form-title">نموذج التسجيل</h2>
         
-        <div *ngIf="submitSuccess" class="alert success-alert">
-          <i class="fas fa-check-circle"></i> تم إرسال طلب التسجيل بنجاح! سيتم التواصل معك قريباً.
-        </div>
-        
-        <div *ngIf="submitError" class="alert error-alert">
-          <i class="fas fa-exclamation-triangle"></i> حدث خطأ في الإرسال المباشر. يرجى المحاولة لاحقاً.
-        </div>
 
-        <form (ngSubmit)="submitRegistration()" #registrationForm="ngForm">
+        
+        <h2 class="form-title"><i class="fas fa-file-signature"></i> نموذج التسجيل</h2>
+        
+        <!-- رسالة النجاح/الخطأ -->
+        <div *ngIf="submitMessage" class="alert" 
+             [class.success-alert]="submitSuccess" 
+             [class.error-alert]="!submitSuccess">
+          <i [class]="submitSuccess ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle'"></i> 
+          {{ submitMessage }}
+        </div>
+        
+        <!-- نموذج التسجيل -->
+        <form (ngSubmit)="submitRegistration()" #registrationForm="ngForm" *ngIf="!submitSuccess">
           
-          <div class="form-group">
-            <label for="name"><i class="fas fa-user"></i> الاسم الكامل *</label>
-            <input 
-              type="text" 
-              id="name" 
-              [(ngModel)]="registrationData.name" 
-              name="name" 
-              required
-              placeholder="أدخل اسمك الكامل">
+          <!-- بيانات التسجيل -->
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name"><i class="fas fa-user"></i> الاسم الكامل *</label>
+              <input 
+                type="text" 
+                id="name" 
+                [(ngModel)]="registrationData.name" 
+                name="name" 
+                #nameInput="ngModel"
+                required
+                minlength="3"
+                placeholder="أدخل اسمك الكامل">
+              <div class="validation-error" *ngIf="nameInput.invalid && nameInput.touched">
+                <small *ngIf="nameInput.errors?.['required']">الاسم مطلوب</small>
+                <small *ngIf="nameInput.errors?.['minlength']">يجب أن يكون الاسم 3 أحرف على الأقل</small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email"><i class="fas fa-envelope"></i> البريد الإلكتروني *</label>
+              <input 
+                type="email" 
+                id="email" 
+                [(ngModel)]="registrationData.email" 
+                name="email" 
+                #emailInput="ngModel"
+                required
+                pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+                placeholder="example@email.com">
+              <div class="validation-error" *ngIf="emailInput.invalid && emailInput.touched">
+                <small *ngIf="emailInput.errors?.['required']">البريد الإلكتروني مطلوب</small>
+                <small *ngIf="emailInput.errors?.['pattern']">صيغة البريد الإلكتروني غير صحيحة</small>
+              </div>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label for="email"><i class="fas fa-envelope"></i> البريد الإلكتروني *</label>
-            <input 
-              type="email" 
-              id="email" 
-              [(ngModel)]="registrationData.email" 
-              name="email" 
-              required
-              placeholder="example@email.com">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone"><i class="fas fa-phone"></i> رقم الهاتف *</label>
+              <input 
+                type="tel" 
+                id="phone" 
+                [(ngModel)]="registrationData.phone" 
+                name="phone" 
+                #phoneInput="ngModel"
+                required
+                pattern="^[0-9]{10,15}$"
+                placeholder="05XXXXXXXX">
+              <div class="validation-error" *ngIf="phoneInput.invalid && phoneInput.touched">
+                <small *ngIf="phoneInput.errors?.['required']">رقم الهاتف مطلوب</small>
+                <small *ngIf="phoneInput.errors?.['pattern']">يجب أن يكون الرقم بين 10 و15 رقم</small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="nationalId"><i class="fas fa-id-card"></i> الرقم القومي *</label>
+              <input 
+                type="text" 
+                id="nationalId" 
+                [(ngModel)]="registrationData.nationalId" 
+                name="nationalId" 
+                #nationalIdInput="ngModel"
+                required
+                minlength="14"
+                maxlength="14"
+                pattern="\d{14}"
+                placeholder="14 رقم بدون شرطات"
+                (input)="formatNationalId()"
+                title="يجب إدخال 14 رقم فقط">
+              <div class="validation-error" *ngIf="nationalIdInput.invalid && nationalIdInput.touched">
+                <small *ngIf="nationalIdInput.errors?.['required']">الرقم القومي مطلوب</small>
+                <small *ngIf="nationalIdInput.errors?.['pattern'] || nationalIdInput.errors?.['minlength']">
+                  يجب إدخال 14 رقم فقط
+                </small>
+              </div>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label for="phone"><i class="fas fa-phone"></i> رقم الهاتف *</label>
-            <input 
-              type="tel" 
-              id="phone" 
-              [(ngModel)]="registrationData.phone" 
-              name="phone" 
-              required
-              placeholder="05XXXXXXXX">
-          </div>
-
-          <div class="form-group">
-            <label for="education"><i class="fas fa-graduation-cap"></i> المؤهل الدراسي *</label>
-            <select 
-              id="education" 
-              [(ngModel)]="registrationData.education" 
-              name="education"
-              required>
-              <option value="">اختر المؤهل</option>
-              <option value="ثانوية عامة">ثانوية عامة</option>
-              <option value="دبلوم">دبلوم</option>
-              <option value="بكالوريوس">بكالوريوس</option>
-              <option value="ماجستير">ماجستير</option>
-              <option value="دكتوراه">دكتوراه</option>
-            </select>
+          <div class="form-row">
+            <div class="form-group full-width">
+              <label for="education"><i class="fas fa-graduation-cap"></i> المؤهل الدراسي *</label>
+              <select 
+                id="education" 
+                [(ngModel)]="registrationData.education" 
+                name="education"
+                #educationInput="ngModel"
+                required>
+                <option value="">اختر المؤهل</option>
+                <option value="ثانوية عامة">ثانوية عامة</option>
+                <option value="دبلوم">دبلوم</option>
+                <option value="بكالوريوس">بكالوريوس</option>
+                <option value="ليسانس">ليسانس</option>
+                <option value="ماجستير">ماجستير</option>
+                <option value="دكتوراه">دكتوراه</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+              <div class="validation-error" *ngIf="educationInput.invalid && educationInput.touched">
+                <small>المؤهل الدراسي مطلوب</small>
+              </div>
+            </div>
           </div>
 
           <div class="form-group">
@@ -120,9 +201,16 @@
               [(ngModel)]="registrationData.experience" 
               name="experience"
               placeholder="اذكر خبراتك السابقة في المجال..."
-              rows="4"></textarea>
+              rows="3"></textarea>
           </div>
 
+          <!-- خيارات التسجيل -->
+          <div class="registration-options">
+          
+           
+          </div>
+
+          <!-- أزرار الإجراءات -->
           <div class="form-actions">
             <button 
               type="submit" 
@@ -130,18 +218,75 @@
               [disabled]="registrationForm.invalid || isSubmitting">
               <i class="fas fa-paper-plane"></i>
               <span *ngIf="!isSubmitting">إرسال التسجيل</span>
-              <span *ngIf="isSubmitting">جاري الإرسال...</span>
+              <span *ngIf="isSubmitting">
+                <i class="fas fa-spinner fa-spin"></i> جاري الإرسال...
+              </span>
             </button>
             
-            <button 
-              type="button" 
-              class="reset-btn"
-              (click)="resetForm()">
-              <i class="fas fa-redo"></i> مسح النموذج
+            <div class="secondary-actions">
+              <button 
+                type="button" 
+                class="reset-btn"
+                (click)="resetForm()">
+                <i class="fas fa-redo"></i> مسح النموذج
+              </button>
+              
+             
+            </div>
+          </div>
+          
+          <!-- ملاحظات -->
+          <p class="form-note">
+            <i class="fas fa-info-circle"></i> جميع الحقول بعلامة النجمة (*) مطلوبة.
+            <br>
+            <small>سيتم التواصل معك خلال 24 ساعة لتأكيد التسجيل.</small>
+          </p>
+        </form>
+
+        <!-- شاشة النجاح -->
+        <div *ngIf="submitSuccess" class="success-screen">
+          <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <h3>تم التسجيل بنجاح! 🎉</h3>
+          <p class="success-message">
+            {{ submitMessage }}
+          </p>
+          
+          <div class="summary-card">
+            <h4><i class="fas fa-clipboard-check"></i> ملخص التسجيل</h4>
+            <ul class="summary-list">
+              <li><strong>الكورس:</strong> {{ registrationData.courseName }}</li>
+              <li><strong>الاسم:</strong> {{ registrationData.name }}</li>
+              <li><strong>البريد:</strong> {{ registrationData.email }}</li>
+              <li><strong>الهاتف:</strong> {{ registrationData.phone }}</li>
+              <li><strong>رقم التسجيل:</strong> {{ generateRegistrationNumber() }}</li>
+            </ul>
+          </div>
+          
+          <div class="next-steps">
+            <h4><i class="fas fa-list-check"></i> الخطوات التالية:</h4>
+            <ol>
+              <li>سيتم التواصل معك خلال 24 ساعة</li>
+              <li>دفع الدفعة الأولى لتأكيد الحجز</li>
+              <li>ستستلم رابط الدروس قبل بداية الكورس</li>
+            </ol>
+          </div>
+          
+          <div class="success-actions">
+            <button class="btn-primary" (click)="printRegistration()">
+              <i class="fas fa-print"></i> طباعة
+            </button>
+            <button class="btn-secondary" (click)="resetForm(); showRegistrationForm = false">
+              <i class="fas fa-plus"></i> تسجيل جديد
+            </button>
+            <button class="btn-outline" (click)="goBack()">
+              <i class="fas fa-arrow-right"></i> العودة للكورسات
             </button>
           </div>
-          <p class="form-note">* جميع الحقول بعلامة النجمة مطلوبة.</p>
-        </form>
+        </div>
+
+
       </div>
     </div>
   </div>
